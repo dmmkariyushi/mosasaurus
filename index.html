@@ -1,0 +1,13 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#071424"><title>モササウルス解説ショー｜字幕</title><link rel="stylesheet" href="./style.css"></head><body>
+<header><div class="brand">DMM KARIYUSHI AQUARIUM · SHOW CAPTIONS</div><h1>モササウルス解説ショー</h1><p>摩滄龍導覽表演 · 現場同步字幕</p></header>
+<main class="view"><div class="row space"><span id="connection" class="pill">● 接続確認中</span><span id="count" class="pill">00 / 53</span></div><div class="chooser"><button class="btn" id="chooseZh" aria-pressed="true">繁體中文</button><button class="btn" id="chooseJa" aria-pressed="false">日本語</button></div><div class="card subtitle-card"><div id="subtitle" class="subtitle zh" aria-live="polite">正在等待表演開始…</div></div><p class="hint" id="foot">字幕會由工作人員同步更新，無需操作。</p><p class="hint" id="demo" hidden>DEMO：公開前にFirebaseを設定すると、別のスマートフォンにもリアルタイム反映できます。</p></main>
+<script src="./config.js"></script><script type="module">
+import {listen,isConfigured} from './firebase.js';
+const data=await(await fetch('./slides.json')).json();const label=document.getElementById('connection'),sub=document.getElementById('subtitle'),count=document.getElementById('count');
+let active=-1,lang=localStorage.getItem('mosa-lang')||'zh';
+function render(){const row=data[active];sub.textContent=row?row[lang]:(lang==='zh'?'正在等待表演開始…':'ショーの開始をお待ちください');sub.lang=lang==='zh'?'zh-Hant':'ja';sub.className='subtitle '+lang;count.textContent=`${String(Math.max(active+1,0)).padStart(2,'0')} / ${data.length}`;document.getElementById('chooseZh').setAttribute('aria-pressed',String(lang==='zh'));document.getElementById('chooseJa').setAttribute('aria-pressed',String(lang==='ja'));document.getElementById('foot').textContent=lang==='zh'?'字幕會由工作人員同步更新，無需操作。':'字幕はスタッフの操作で自動更新されます。'}
+function choose(next){lang=next;localStorage.setItem('mosa-lang',lang);render()}
+document.getElementById('chooseZh').onclick=()=>choose('zh');document.getElementById('chooseJa').onclick=()=>choose('ja');render();
+if(isConfigured()){listen(v=>{active=Number.isInteger(v?.index)&&v.index>=-1&&v.index<data.length?v.index:-1;label.textContent='● LIVE · 接続中';label.className='pill live';render()},e=>{label.textContent='● 接続エラー';label.className='pill';console.error(e)})}
+else{label.textContent='● デモモード';document.getElementById('demo').hidden=false;const key='mosa-demo-'+window.MOSA_CONFIG.showId;const read=()=>{const v=Number(localStorage.getItem(key));active=localStorage.getItem(key)===null?-1:(Number.isInteger(v)&&v>=-1&&v<data.length?v:-1);render()};read();window.addEventListener('storage',read);new BroadcastChannel(key).onmessage=read;}
+</script></body></html>

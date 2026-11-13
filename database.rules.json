@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "shows": {
+      "mosasaurus-main": {
+        "current": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === 'REPLACE_WITH_OPERATOR_UID'",
+          ".validate": "newData.hasChildren(['index', 'updatedAt']) && newData.child('index').isNumber() && newData.child('index').val() >= -1 && newData.child('index').val() <= 52 && newData.child('updatedAt').isNumber()"
+        }
+      }
+    }
+  }
+}
